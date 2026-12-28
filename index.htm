@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Selamat Datang — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Helwa Finance" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400" />
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #1c2430;
+      --helwa-muted: #526882;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
+        radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
+        #f7faff;
+      color: var(--helwa-text);
+      padding: max(24px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 1px solid #f2dc79;
+      color: #7c5800;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .update-banner.show { display: flex; }
+    .update-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 14px;
+      background: #b45309;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .portal-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 30px 34px;
+      box-shadow: 0 20px 44px rgba(6, 47, 99, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .portal-hero::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(242, 196, 0, 0.22) 0%, rgba(242, 196, 0, 0) 70%);
+      pointer-events: none;
+    }
+
+    .portal-hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .brand-header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .portal-logo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      min-height: 44px;
+    }
+
+    .portal-logo-wrap .oi-logo-lockup,
+    .portal-logo-wrap .oi-logo-lockup * {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important;
+    }
+
+    .portal-logo-wrap .oi-logo-img-full,
+    .portal-logo-wrap img,
+    .portal-logo-wrap svg {
+      max-width: 248px;
+      width: auto;
+      height: auto;
+      max-height: 94px;
+      display: block;
+      opacity: 1 !important;
+      mix-blend-mode: normal !important;
+    }
+
+    .logo-backup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(242, 196, 0, 0.65);
+      background: rgba(6, 43, 99, 0.72);
+      color: var(--helwa-gold);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .logo-backup-btn:hover:not(:disabled) {
+      background: rgba(242, 196, 0, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .logo-backup-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .logo-fallback {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--helwa-gold);
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .portal-title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .portal-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .portal-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .portal-nav a,
+    .portal-nav button {
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary-gold {
+      background: var(--helwa-gold);
+      color: var(--helwa-blue-dark);
+      border: 1px solid var(--helwa-gold);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-primary-gold:hover {
+      background: #ffd21a;
+      border-color: #ffd21a;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .portal-nav a:focus-visible,
+    .portal-nav button:focus-visible {
+      outline: 3px solid rgba(242, 196, 0, 0.75);
+      outline-offset: 2px;
+    }
+
+    .status-strip {
+      background: #ffffff;
+      border: 1px solid var(--helwa-border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--helwa-muted);
+    }
+
+    .status-strip strong { color: var(--helwa-blue-dark); }
+
+    .status-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e8f1fc;
+      color: var(--helwa-blue-dark);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--helwa-blue-dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+      box-shadow: 0 10px 24px rgba(6, 47, 99, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .portal-hero {
+        padding: 24px 22px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="update-banner" id="updateBanner">
+      <span>Versi PWA baru tersedia untuk Helwa Group.</span>
+      <button type="button" class="update-btn" id="reloadSwBtn">Muat Ulang</button>
+    </div>
+
+    <header class="portal-hero">
+      <div class="portal-hero-copy">
+        <div class="brand-header-row">
+          <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
+            <span class="logo-fallback">HELWA GROUP</span>
+          </div>
+          <button
+            type="button"
+            id="logoBackupBtn"
+            class="logo-backup-btn"
+            data-backup-btn="true"
+            title="Export backup skrip PWA (.json) — khusus Admin"
+            hidden
+          >
+            ⬇ Backup PWA
+          </button>
+        </div>
+
+        <div class="portal-badge">PORTAL INTERNAL · WAJIB LOGIN</div>
+        <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
+        <p class="portal-desc" id="portalDesc">
+          Web internal Helwa Group untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+        </p>
+      </div>
+
+      <nav class="portal-nav" aria-label="Navigasi Portal">
+        <a id="dashboardPortalLink" class="btn-primary-gold" href="./Dashboardpwa.html" target="_top" hidden>Buka Dashboard</a>
+        <a id="primaryPortalLink" class="btn-ghost-light" href="./Loginpwa.html" target="_top">Sign In/Sign Up</a>
+        <button type="button" id="logoutPortalBtn" class="btn-ghost-light" hidden>Keluar</button>
+      </nav>
+    </header>
+
+    <div class="status-strip">
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v33</span></div>
+      <div class="status-meta">
+        <span id="sessionLabel" class="session-pill" hidden></span>
+        <span id="netLabel">Mengecek koneksi...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PWA_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      cachePrefix: "pos-helwa-v33",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      brandLogoPath: "./BrandLogopwa.html",
+      loginUrl: "./Loginpwa.html",
+      dashboardUrl: "./Dashboardpwa.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
+    });
+
+    const EXEC_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec(?:\?.*)?$/i;
+
+    const PWA_BACKUP_FILES = Object.freeze([
+      "index.html",
+      "Loginpwa.html",
+      "Dashboardpwa.html",
+      "Mutasipwa.html",
+      "ArusKaspwa.html",
+      "LabaRugipwa.html",
+      "Neracapwa.html",
+      "Userpwa.html",
+      "BrandLogopwa.html",
+      "manifest.webmanifest",
+      "sw-helwa.js"
+    ]);
+
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
+    let waitingServiceWorker = null;
+
+    function showToast_(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast_._t);
+      showToast_._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function getStoreName_() {
+      try {
+        return (localStorage.getItem("helwa_store_name") || "Helwa Group").trim() || "Helwa Group";
+      } catch (_) {
+        return "Helwa Group";
+      }
+    }
+
+    function getOutletId_() {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        const fromQuery = (q.get("outlet_id") || q.get("outlet") || "").trim().toLowerCase();
+        if (fromQuery) return fromQuery;
+        return (sessionStorage.getItem("helwa_outlet_id") || localStorage.getItem("helwa_outlet_id") || PWA_CONFIG.outlet_id).trim().toLowerCase();
+      } catch (_) {
+        return PWA_CONFIG.outlet_id;
+      }
+    }
+
+    function getResolvedExecUrl_() {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        const fromQuery = (q.get("exec") || q.get("api") || "").trim();
+        if (EXEC_URL_RE.test(fromQuery)) return fromQuery;
+        const saved = (localStorage.getItem("helwa_exec_url") || sessionStorage.getItem("helwa_exec_url") || "").trim();
+        if (EXEC_URL_RE.test(saved)) return saved;
+      } catch (_) {}
+      return PWA_CONFIG.apiEndpoint;
+    }
+
+    function persistExecUrl_() {
+      const url = getResolvedExecUrl_();
+      try {
+        localStorage.setItem("helwa_exec_url", url);
+        sessionStorage.setItem("helwa_exec_url", url);
+        const outletId = getOutletId_();
+        sessionStorage.setItem("helwa_outlet_id", outletId);
+        localStorage.setItem("helwa_outlet_id", outletId);
+      } catch (_) {}
+    }
+
+    function clearSession_() {
+      try {
+        sessionStorage.removeItem(POS_SESSION_KEY);
+        sessionStorage.removeItem("helwa_user");
+        sessionStorage.removeItem("helwa_token");
+        sessionStorage.removeItem("helwa_role");
+        sessionStorage.removeItem("helwa_allowed_pages");
+        sessionStorage.removeItem("helwa_outlet_id");
+        localStorage.removeItem(POS_SESSION_KEY);
+        localStorage.removeItem("helwa_user");
+        localStorage.removeItem("helwa_token");
+        localStorage.removeItem("helwa_role");
+        localStorage.removeItem("helwa_allowed_pages");
+        localStorage.removeItem("helwa_outlet_id");
+      } catch (_) {}
+    }
+
+    function sanitizeLogoFragment_(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      doc.querySelectorAll("script, iframe, object, embed").forEach((el) => el.remove());
+      doc.querySelectorAll("*").forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return doc.body.innerHTML.trim();
+    }
+
+    async function mountBrandLogo() {
+      const slot = document.getElementById("portalBrandLogo");
+      if (!slot) return;
+      try {
+        const res = await fetch(PWA_CONFIG.brandLogoPath, { cache: navigator.onLine ? "no-cache" : "default" });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+        const safeHtml = sanitizeLogoFragment_(html);
+        if (safeHtml) slot.innerHTML = safeHtml;
+      } catch (_) {}
+    }
+
+    function updateNetLabel() {
+      const el = document.getElementById("netLabel");
+      if (!el) return;
+      el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
+    }
+
+    function parseJsonSafe_(raw) {
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (_) { return null; }
+    }
+
+    function readSession_() {
+      try {
+        const pos =
+          parseJsonSafe_(sessionStorage.getItem(POS_SESSION_KEY)) ||
+          parseJsonSafe_(localStorage.getItem(POS_SESSION_KEY));
+        if (pos && pos.token && (pos.cashier || pos.username)) {
+          if (pos.expires_at && Date.now() > Number(pos.expires_at)) {
+            clearSession_();
+            return null;
+          }
+          const user =
+            parseJsonSafe_(sessionStorage.getItem("helwa_user")) ||
+            parseJsonSafe_(localStorage.getItem("helwa_user")) ||
+            { username: pos.cashier || pos.username, role: pos.role || "staff" };
+          if (user && user.username) {
+            return { user, token: String(pos.token) };
+          }
+        }
+
+        const token = (sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
+        const user =
+          parseJsonSafe_(sessionStorage.getItem("helwa_user")) ||
+          parseJsonSafe_(localStorage.getItem("helwa_user"));
+        if (!token || !user || !user.username) return null;
+        return { user, token };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function isAdminSession_(session) {
+      const u = session && session.user;
+      if (!u) return false;
+      const roleKey = String(u.roleKey || u.role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      return roleKey === "admin" || roleKey === "administrator" || roleKey === "owner";
+    }
+
+    function buildLoginUrl_() {
+      const outletId = getOutletId_();
+      const url = new URL(PWA_CONFIG.loginUrl, window.location.href);
+      if (outletId) url.searchParams.set("outlet_id", outletId);
+      const execUrl = getResolvedExecUrl_();
+      if (EXEC_URL_RE.test(execUrl) && execUrl !== PWA_CONFIG.apiEndpoint) {
+        url.searchParams.set("exec", execUrl);
+      }
+      return url.toString();
+    }
+
+    function enforceLoginGuard_() {
+      const session = readSession_();
+      const pill = document.getElementById("sessionLabel");
+      const primaryLink = document.getElementById("primaryPortalLink");
+      const dashLink = document.getElementById("dashboardPortalLink");
+      const logoutBtn = document.getElementById("logoutPortalBtn");
+      const backupBtn = document.getElementById("logoBackupBtn");
+      const loginHref = buildLoginUrl_();
+      const outletId = getOutletId_();
+
+      if (backupBtn) backupBtn.hidden = !isAdminSession_(session);
+
+      if (!session) {
+        if (pill) pill.hidden = true;
+        if (dashLink) dashLink.hidden = true;
+        if (logoutBtn) logoutBtn.hidden = true;
+        if (primaryLink) {
+          primaryLink.textContent = "Sign In/Sign Up";
+          primaryLink.className = "btn-primary-gold";
+          primaryLink.href = loginHref;
+        }
+        return;
+      }
+
+      const { user, token } = session;
+      if (dashLink) {
+        const q = new URLSearchParams({ token });
+        if (outletId) q.set("outlet_id", outletId);
+        dashLink.hidden = false;
+        dashLink.href = `${PWA_CONFIG.dashboardUrl}?${q.toString()}`;
+      }
+      if (logoutBtn) logoutBtn.hidden = false;
+      if (primaryLink) {
+        primaryLink.textContent = "Ganti Akun";
+        primaryLink.className = "btn-ghost-light";
+        primaryLink.href = loginHref;
+      }
+      if (pill) {
+        const roleText = user.role ? ` · ${user.role}` : "";
+        pill.textContent = `Sesi: ${user.username}${roleText}`;
+        pill.hidden = false;
+      }
+    }
+
+    async function readAssetForBackup_(base, name) {
+      try {
+        const res = await fetch(`${base}${name}?_ts=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) return { ok: true, text: await res.text() };
+      } catch (_) {}
+
+      if ("caches" in window) {
+        try {
+          const cached = await caches.match(`./${name}`, { ignoreSearch: true });
+          if (cached && cached.ok) return { ok: true, text: await cached.text() };
+        } catch (_) {}
+      }
+      return { ok: false, text: `/* UNAVAILABLE: ${name} */` };
+    }
+
+    async function exportPwaBackupJson_() {
+      const session = readSession_();
+      if (!isAdminSession_(session)) {
+        showToast_("Akses ditolak: backup PWA khusus Admin.");
+        return;
+      }
+
+      const btn = document.getElementById("logoBackupBtn");
+      const prevText = btn ? btn.textContent : "⬇ Backup PWA";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Exporting...";
+      }
+
+      try {
+        const base = new URL("./", window.location.href).href;
+        const files = {};
+        let okCount = 0;
+
+        await Promise.all(PWA_BACKUP_FILES.map(async (name) => {
+          const result = await readAssetForBackup_(base, name);
+          files[name] = result.text;
+          if (result.ok) okCount += 1;
+        }));
+
+        const now = new Date();
+        const payload = {
+          app: getStoreName_(),
+          outletId: getOutletId_(),
+          cachePrefix: PWA_CONFIG.cachePrefix,
+          exportedAt: now.toISOString(),
+          exportedBy: session.user.username || "admin",
+          sourceUrl: window.location.href,
+          fileCount: okCount,
+          files
+        };
+
+        const stamp = now.toISOString().replace(/[:T]/g, "-").slice(0, 19);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `helwa-pwa-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast_(`Backup PWA tersimpan (${okCount}/${PWA_BACKUP_FILES.length} file).`);
+      } catch (err) {
+        showToast_("Gagal backup: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
+    }
+
+    function lockAllInternalLinks_() {
+      document.addEventListener("click", async (ev) => {
+        if (ev.target.closest("[data-backup-btn]")) return;
+        const anchor = ev.target.closest("a");
+        if (!anchor) return;
+        const href = (anchor.getAttribute("href") || "").trim();
+        const isLoginLink = /Loginpwa(\.html)?(\?|#|$)/i.test(href);
+        if (!isLoginLink && !readSession_()) {
+          ev.preventDefault();
+          window.location.assign(buildLoginUrl_());
+          return;
+        }
+        if (isLoginLink && navigator.onLine) {
+          try {
+            const probe = await fetch(anchor.href, { method: "HEAD", cache: "no-store" });
+            if (probe.status === 404) {
+              ev.preventDefault();
+              showToast_("Loginpwa.html belum tersedia (404). Cek deployment GitHub Pages.");
+            }
+          } catch (_) {}
+        }
+      });
+    }
+
+    function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      const banner = document.getElementById("updateBanner");
+      const reloadBtn = document.getElementById("reloadSwBtn");
+
+      if (reloadBtn) {
+        reloadBtn.addEventListener("click", () => {
+          if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+          else window.location.reload();
+        });
+      }
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(PWA_CONFIG.swPath, { scope: PWA_CONFIG.swScope });
+          if (reg.waiting && banner) {
+            waitingServiceWorker = reg.waiting;
+            banner.classList.add("show");
+          }
+          reg.addEventListener("updatefound", () => {
+            const incoming = reg.installing;
+            if (!incoming) return;
+            incoming.addEventListener("statechange", () => {
+              if (incoming.state === "installed" && navigator.serviceWorker.controller && banner) {
+                waitingServiceWorker = incoming;
+                banner.classList.add("show");
+              }
+            });
+          });
+        } catch (_) {}
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        if (q.get("logout") === "1") clearSession_();
+      } catch (_) {}
+
+      persistExecUrl_();
+      const storeName = getStoreName_();
+      const desc = document.getElementById("portalDesc");
+      if (desc) {
+        desc.textContent = `Web internal ${storeName} untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.`;
+      }
+      const cacheLabel = document.getElementById("cacheLabel");
+      if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
+
+      const backupBtn = document.getElementById("logoBackupBtn");
+      if (backupBtn) backupBtn.addEventListener("click", exportPwaBackupJson_);
+
+      const logoutBtn = document.getElementById("logoutPortalBtn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          clearSession_();
+          enforceLoginGuard_();
+          showToast_("Sesi berhasil dibersihkan.");
+        });
+      }
+
+      lockAllInternalLinks_();
+      mountBrandLogo();
+      enforceLoginGuard_();
+      updateNetLabel();
+    });
+    window.addEventListener("online", updateNetLabel);
+    window.addEventListener("offline", updateNetLabel);
+    initServiceWorker();
+  </script>
+</body>
+</html>
