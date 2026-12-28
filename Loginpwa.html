@@ -4,12 +4,7 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b5ed7">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Login — Helwa Group</title>
-  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -95,18 +90,6 @@
     }
     .card-home-link:hover { background: #dbeafe; border-color: #93c5fd; }
     .card-home-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.25); }
-    .net-badge {
-      display: none;
-      margin-bottom: 8px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      font-size: 0.71rem;
-      font-weight: 600;
-      background: #fffbeb;
-      color: #92400e;
-      border: 1px solid #fde68a;
-    }
-    .net-badge.offline { display: block; }
     .form-group { margin-bottom: 9px; }
     .form-group label { display: block; font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
     .form-group input,
@@ -211,7 +194,7 @@
 </head>
 <body>
   <main class="brand-stack">
-    <div class="brand-lockup" id="brandLockup">
+    <div class="brand-lockup">
       <?!= include('BrandLogo'); ?>
     </div>
 
@@ -221,11 +204,7 @@
           <h2 class="login-title">Masuk ke Sistem</h2>
           <p class="login-subtitle">Gunakan akun resmi yang terdaftar.</p>
         </div>
-        <a class="card-home-link" id="linkHomeAppsScript" href="./index.html?outlet_id=helwa" onclick="goHomeAppsScript(event)">⌂ Home</a>
-      </div>
-
-      <div class="net-badge" id="netBadge" role="status">
-        Mode offline terdeteksi. Login &amp; pendaftaran memerlukan koneksi internet.
+        <a class="card-home-link" id="linkHomeAppsScript" href="#" onclick="goHomeAppsScript(event)">⌂ Home</a>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
@@ -367,105 +346,34 @@
   </div>
 
   <script>
-    const PWA_OUTLET_ID = 'helwa';
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
-    const HOME_FALLBACK_URL = './index.html';
-    const DASHBOARD_PWA_URL = './Dashboardpwa.html';
-    const BRAND_LOGO_PWA_URL = './BrandLogopwa.html';
+    const API_EXEC_FALLBACK = ''; // Opsional: isi URL /exec Apps Script jika dibuka di luar iframe
+    const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
     const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
-    const POS_SESSION_KEY = 'helwa_pos_session_v1';
 
     let isLoggingIn = false;
     let isResetting = false;
     let isRegistering = false;
     let syncedExecUrl = '';
 
-    function hasAppsScriptBridge_() {
-      return typeof google !== 'undefined' && google.script && google.script.run;
-    }
-
-    function updateNetworkState_() {
-      const badge = document.getElementById('netBadge');
-      const offline = navigator.onLine === false;
-      if (badge) badge.classList.toggle('offline', offline);
-      ['btnSubmit', 'btnSubmitRegister', 'btnSubmitReset'].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el && !el.dataset.busy) el.disabled = offline;
-      });
-    }
-
-    function registerPwaServiceWorker_() {
-      if (hasAppsScriptBridge_() || !('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).then(function (reg) {
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        reg.addEventListener('updatefound', function () {
-          const nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', function () {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              nw.postMessage({ type: 'SKIP_WAITING' });
-            }
-          });
-        });
-      }).catch(function () {});
-    }
-
-    function sanitizeLogoFragment_(html) {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      doc.querySelectorAll('script, iframe, object, embed').forEach(function (el) { el.remove(); });
-      doc.querySelectorAll('*').forEach(function (el) {
-        Array.from(el.attributes).forEach(function (attr) {
-          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
-        });
-      });
-      return doc.body.innerHTML.trim();
-    }
-
-    function mountPwaLogoFallback_() {
-      if (hasAppsScriptBridge_()) return;
-      const lockup = document.getElementById('brandLockup');
-      if (!lockup) return;
-      const raw = lockup.innerHTML || '';
-      if (raw.indexOf('<?!=') !== -1 || !raw.trim()) {
-        fetch(BRAND_LOGO_PWA_URL, { cache: navigator.onLine === false ? 'default' : 'no-cache' })
-          .then(function (r) { return r.ok ? r.text() : ''; })
-          .then(function (html) {
-            if (html && !/<\?!=?[\s\S]*?\?>/.test(html)) {
-              const safe = sanitizeLogoFragment_(html);
-              if (safe) {
-                lockup.innerHTML = safe;
-                return;
-              }
-            }
-            lockup.innerHTML = '<div style="font-weight:800;font-size:1.5rem;letter-spacing:-0.02em;">HELWA GROUP</div>';
-          })
-          .catch(function () {
-            lockup.innerHTML = '<div style="font-weight:800;font-size:1.5rem;letter-spacing:-0.02em;">HELWA GROUP</div>';
-          });
-      }
-    }
-
     function normalizeWaNumber_(raw) {
-      let digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-      else if (digits.startsWith('8')) digits = '62' + digits;
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
       return digits;
     }
 
     function isValidWaNumber_(normalized) {
-      return /^62\d{8,13}$/.test(String(normalized || ''));
+      return /^62\d{8,13}$/.test(String(normalized || ""));
     }
 
     function getOutletParam_() {
       try {
         const q = new URLSearchParams(window.location.search || '');
-        const fromQuery = (q.get('outlet_id') || q.get('outlet') || '').trim().toLowerCase();
-        if (fromQuery) return fromQuery;
-        return (sessionStorage.getItem('helwa_outlet_id') || localStorage.getItem('helwa_outlet_id') || PWA_OUTLET_ID).trim().toLowerCase();
+        return (q.get('outlet_id') || q.get('outlet') || '').trim().toLowerCase();
       } catch (e) {
-        return PWA_OUTLET_ID;
+        return '';
       }
     }
 
@@ -507,9 +415,11 @@
     function resolveExecUrl_() {
       const candidates = [
         syncedExecUrl,
-        hasAppsScriptBridge_() ? APP_URL : '',
+        APP_URL,
         getCachedExecUrl_(),
-        API_EXEC_FALLBACK
+        API_EXEC_FALLBACK,
+        window.location.href,
+        document.referrer
       ];
       for (let i = 0; i < candidates.length; i++) {
         const base = extractExecBase_(candidates[i]);
@@ -519,12 +429,8 @@
     }
 
     function getHomeUrl_() {
-      const outletId = getOutletParam_() || PWA_OUTLET_ID;
-      if (!hasAppsScriptBridge_()) {
-        return `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`;
-      }
       const base = resolveExecUrl_();
-      if (!base) return `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`;
+      if (!base) return HOME_FALLBACK_URL;
       const tok = getToken_();
       const sep = base.indexOf('?') === -1 ? '?' : '&';
       return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
@@ -550,7 +456,6 @@
         const resp = await fetch(url, {
           method: 'GET',
           credentials: 'omit',
-          redirect: 'follow',
           signal: controller ? controller.signal : undefined
         });
         if (!resp.ok) {
@@ -575,18 +480,14 @@
     async function syncConfigUrl_() {
       const candidate = resolveExecUrl_();
       if (!/^https?:\/\//i.test(candidate)) return '';
-      if (navigator.onLine === false) {
-        syncedExecUrl = candidate;
-        return candidate;
-      }
       try {
-        const cfg = await fetchRequest_(candidate, { action: 'config', outlet_id: getOutletParam_() || PWA_OUTLET_ID }, 6000);
+        const cfg = await fetchRequest_(candidate, { action: 'config' }, 6000);
         if (cfg && cfg.ok && /^https?:\/\//i.test(cfg.execUrl || '')) {
           syncedExecUrl = extractExecBase_(cfg.execUrl);
           try {
             localStorage.setItem(HELWA_CONFIG_CACHE_KEY, JSON.stringify({
               execUrl: syncedExecUrl,
-              outlet_id: cfg.outlet_id || PWA_OUTLET_ID,
+              outlet_id: cfg.outlet_id || 'helwa',
               syncedAt: Date.now()
             }));
           } catch (_) {}
@@ -598,12 +499,9 @@
     }
 
     async function callServer_(fetchAction, fetchParams) {
-      if (navigator.onLine === false) {
-        throw new Error('Koneksi offline. Login & pendaftaran memerlukan internet.');
-      }
       const execUrl = await syncConfigUrl_();
       if (!execUrl) {
-        throw new Error('URL endpoint fetch belum tersedia. Periksa konfigurasi API_EXEC_FALLBACK.');
+        throw new Error('URL endpoint fetch belum tersedia. Periksa konfigurasi APP_URL.');
       }
       return await fetchRequest_(execUrl, Object.assign({ action: fetchAction }, fetchParams || {}), 12000);
     }
@@ -621,11 +519,11 @@
     }
 
     function normalizeRoleKey_(role) {
-      const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-      if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
-      if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
-      if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
-      return 'staff';
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
     }
 
     function showError(message) {
@@ -662,47 +560,26 @@
     function saveSession_(res, fallbackUsername) {
       const user = (res && res.user) ? res.user : {};
       const roleKey = normalizeRoleKey_(user.roleKey || user.role || res.role);
-      const outletId = user.outlet_id || res.outlet_id || getOutletParam_() || PWA_OUTLET_ID;
-      const username = user.username || fallbackUsername;
-      const ttlMs = Number(res && res.expiresInMs) > 0 ? Number(res.expiresInMs) : (12 * 60 * 60 * 1000);
-      const expiresAt = Number(res && res.expires_at) || (Date.now() + ttlMs);
-      const token = (res && res.token) || '';
-
       const userObj = {
-        username: username,
-        name: user.name || username,
+        username: user.username || fallbackUsername,
+        name: user.name || user.username || fallbackUsername,
         role: user.role || roleKey,
         roleKey: roleKey,
         pic: user.pic || '',
         allowedPics: Array.isArray(user.allowedPics) ? user.allowedPics : (user.pic ? [user.pic] : []),
         whatsapp: normalizeWaNumber_(user.whatsapp || user.wa || ''),
-        outlet_id: outletId,
+        outlet_id: user.outlet_id || res.outlet_id || 'helwa',
         redirect: user.redirect || ''
       };
-
-      const posSession = {
-        cashier: username,
-        username: username,
-        role: roleKey,
-        outlet_id: outletId,
-        token: token,
-        expires_at: expiresAt
-      };
-
       try {
         const serializedUser = JSON.stringify(userObj);
-        const serializedPos = JSON.stringify(posSession);
         sessionStorage.setItem('helwa_user', serializedUser);
         localStorage.setItem('helwa_user', serializedUser);
-        sessionStorage.setItem(POS_SESSION_KEY, serializedPos);
-        localStorage.setItem(POS_SESSION_KEY, serializedPos);
         sessionStorage.setItem('helwa_role', roleKey);
         localStorage.setItem('helwa_role', roleKey);
-        sessionStorage.setItem('helwa_outlet_id', outletId);
-        localStorage.setItem('helwa_outlet_id', outletId);
-        if (token) {
-          sessionStorage.setItem('helwa_token', token);
-          localStorage.setItem('helwa_token', token);
+        if (res && res.token) {
+          sessionStorage.setItem('helwa_token', res.token);
+          localStorage.setItem('helwa_token', res.token);
         }
         if (res && Array.isArray(res.allowedPages)) {
           const serializedPages = JSON.stringify(res.allowedPages);
@@ -713,27 +590,11 @@
     }
 
     function redirectAfterLogin_(redirectUrl, token) {
-      const outletId = getOutletParam_() || PWA_OUTLET_ID;
-      const isSafePwaTarget =
-        redirectUrl &&
-        /^(\.\/|\/|https?:)/i.test(redirectUrl) &&
-        !/script\.google\.com/i.test(redirectUrl);
-
-      let target = hasAppsScriptBridge_()
-        ? (redirectUrl || window.location.href)
-        : (isSafePwaTarget ? redirectUrl : DASHBOARD_PWA_URL);
-
-      const urlObj = (function () {
-        try { return new URL(target, window.location.href); } catch (_) { return null; }
-      })();
-      if (urlObj) {
-        if (token && !urlObj.searchParams.get('token')) urlObj.searchParams.set('token', token);
-        if (outletId && !urlObj.searchParams.get('outlet_id')) urlObj.searchParams.set('outlet_id', outletId);
-        target = hasAppsScriptBridge_()
-          ? urlObj.toString()
-          : (`./${urlObj.pathname.split('/').pop() || 'Dashboardpwa.html'}${urlObj.search}`);
+      let target = redirectUrl || window.location.href;
+      if (token && !/[?&]token=/.test(target)) {
+        const sep = target.indexOf('?') === -1 ? '?' : '&';
+        target = `${target}${sep}token=${encodeURIComponent(token)}`;
       }
-
       try {
         if (window.top && window.top !== window.self) {
           window.top.location.href = target;
@@ -824,13 +685,7 @@
       }
     });
 
-    window.addEventListener('online', updateNetworkState_);
-    window.addEventListener('offline', updateNetworkState_);
-
     window.addEventListener('DOMContentLoaded', function () {
-      updateNetworkState_();
-      registerPwaServiceWorker_();
-      mountPwaLogoFallback_();
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
       syncConfigUrl_().then(function () {
@@ -848,7 +703,7 @@
       const role = document.getElementById('regRole').value || 'Staff';
       const notifyChannel = document.getElementById('regChannel').value || 'both';
       const password = document.getElementById('regPassword').value.trim();
-      const outletId = getOutletParam_() || PWA_OUTLET_ID;
+      const outletId = getOutletParam_() || 'helwa';
 
       if (!nama || !email || !whatsapp || !password) {
         setModalMsg('regErrorBox', 'regOkBox', 'Nama, email, No. WA, dan password wajib diisi.', true);
@@ -869,7 +724,6 @@
 
       isRegistering = true;
       const btn = document.getElementById('btnSubmitRegister');
-      btn.dataset.busy = '1';
       btn.disabled = true;
       btn.textContent = 'Mengirim...';
       setModalMsg('regErrorBox', 'regOkBox', '', false);
@@ -887,7 +741,6 @@
         };
         const res = await callServer_('register', payload);
         isRegistering = false;
-        delete btn.dataset.busy;
         btn.disabled = false;
         btn.textContent = 'Kirim Pengajuan';
         if (!res || !res.ok) {
@@ -900,7 +753,6 @@
         setTimeout(function () { closeModal('registerModal'); }, 1100);
       } catch (err) {
         isRegistering = false;
-        delete btn.dataset.busy;
         btn.disabled = false;
         btn.textContent = 'Kirim Pengajuan';
         setModalMsg('regErrorBox', 'regOkBox', (err && err.message) || 'Gagal mengirim pengajuan.', true);
@@ -915,7 +767,6 @@
       const adminPass = document.getElementById('adminPass').value;
       const targetUser = document.getElementById('targetUser').value.trim().toLowerCase();
       const newPass = document.getElementById('newPass').value.trim();
-      const outletId = getOutletParam_() || PWA_OUTLET_ID;
 
       if (!adminUser || !adminPass || !targetUser || !newPass) {
         setModalMsg('resetErrorBox', 'resetOkBox', 'Semua kolom reset wajib diisi.', true);
@@ -928,7 +779,6 @@
 
       isResetting = true;
       const btn = document.getElementById('btnSubmitReset');
-      btn.dataset.busy = '1';
       btn.disabled = true;
       btn.textContent = 'Memproses...';
       setModalMsg('resetErrorBox', 'resetOkBox', '', false);
@@ -936,8 +786,7 @@
       try {
         const loginRes = await callServer_('login', {
           username: adminUser,
-          password: adminPass,
-          outlet_id: outletId
+          password: adminPass
         });
         if (!loginRes || !loginRes.ok || !loginRes.token) {
           throw new Error((loginRes && loginRes.message) || 'Verifikasi Admin gagal.');
@@ -948,17 +797,14 @@
         }
 
         const resetRes = await callServer_('updateuserbyadmin', {
-          username: targetUser,
-          password: newPass,
-          token: loginRes.token,
-          outlet_id: outletId
+          payload: JSON.stringify({ user: { username: targetUser, password: newPass } }),
+          token: loginRes.token
         });
         if (!resetRes || !resetRes.ok) {
           throw new Error((resetRes && resetRes.message) || 'Gagal mereset password.');
         }
 
         isResetting = false;
-        delete btn.dataset.busy;
         btn.disabled = false;
         btn.textContent = 'Reset Password';
         setModalMsg('resetErrorBox', 'resetOkBox', resetRes.message || 'Password berhasil direset.', false);
@@ -968,7 +814,6 @@
         setTimeout(function () { closeModal('resetModal'); }, 900);
       } catch (err) {
         isResetting = false;
-        delete btn.dataset.busy;
         btn.disabled = false;
         btn.textContent = 'Reset Password';
         setModalMsg('resetErrorBox', 'resetOkBox', (err && err.message) || 'Gagal mereset password.', true);
@@ -983,7 +828,7 @@
       const err = document.getElementById('errorBox');
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
-      const outletId = getOutletParam_() || PWA_OUTLET_ID;
+      const outletId = getOutletParam_();
 
       err.style.display = 'none';
       document.getElementById('infoBox').style.display = 'none';
@@ -994,11 +839,11 @@
       }
 
       isLoggingIn = true;
-      btn.dataset.busy = '1';
       btn.disabled = true;
       btn.textContent = 'Memproses...';
 
-      const payload = { username: username, password: password, outlet_id: outletId };
+      const payload = { username: username, password: password };
+      if (outletId) payload.outlet_id = outletId;
 
       try {
         const res = await callServer_('login', payload);
@@ -1007,14 +852,12 @@
           redirectAfterLogin_(res.redirectUrl, res.token);
         } else {
           isLoggingIn = false;
-          delete btn.dataset.busy;
           showError((res && res.message) || 'Login gagal. Periksa kembali akun Anda.');
           btn.disabled = false;
           btn.textContent = 'Masuk';
         }
       } catch (error) {
         isLoggingIn = false;
-        delete btn.dataset.busy;
         showError((error && error.message) || 'Terjadi kesalahan koneksi.');
         btn.disabled = false;
         btn.textContent = 'Masuk';
