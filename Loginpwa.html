@@ -369,7 +369,7 @@
   <script>
     const PWA_OUTLET_ID = 'helwa';
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
+    const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
     const HOME_FALLBACK_URL = './index.html';
     const DASHBOARD_PWA_URL = './Dashboardpwa.html';
     const BRAND_LOGO_PWA_URL = './BrandLogopwa.html';
@@ -580,7 +580,7 @@
         return candidate;
       }
       try {
-        const cfg = await fetchRequest_(candidate, { action: 'config' }, 6000);
+        const cfg = await fetchRequest_(candidate, { action: 'config', outlet_id: getOutletParam_() || PWA_OUTLET_ID }, 6000);
         if (cfg && cfg.ok && /^https?:\/\//i.test(cfg.execUrl || '')) {
           syncedExecUrl = extractExecBase_(cfg.execUrl);
           try {
@@ -664,7 +664,7 @@
       const roleKey = normalizeRoleKey_(user.roleKey || user.role || res.role);
       const outletId = user.outlet_id || res.outlet_id || getOutletParam_() || PWA_OUTLET_ID;
       const username = user.username || fallbackUsername;
-      const ttlMs = Number(res && res.expiresInMs) > 0 ? Number(res.expiresInMs) : (8 * 60 * 60 * 1000);
+      const ttlMs = Number(res && res.expiresInMs) > 0 ? Number(res.expiresInMs) : (12 * 60 * 60 * 1000);
       const expiresAt = Number(res && res.expires_at) || (Date.now() + ttlMs);
       const token = (res && res.token) || '';
 
@@ -948,7 +948,8 @@
         }
 
         const resetRes = await callServer_('updateuserbyadmin', {
-          payload: JSON.stringify({ user: { username: targetUser, password: newPass } }),
+          username: targetUser,
+          password: newPass,
           token: loginRes.token,
           outlet_id: outletId
         });
